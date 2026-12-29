@@ -10,7 +10,7 @@
 - **Makes your plan.** Tell Claude your situation. You get your own list, in the right order, with your dates.
 - **Covers real life.** Visa, health, bank, CROUS, taxes, moving house, scams, and the numbers to call in an emergency.
 - **Folds it.** Your plan is a 3D storm of paper. Each time you finish a procedure, its sheet folds into an origami bird and the sky clears. A narrator tells the story, or you tell it in your own voice. One button saves the film for LinkedIn.
-- **Learns from students.** Each guide belongs to someone who has done that procedure.
+- **Learns from students.** Each guide is waiting for a student who has done that procedure to check it, complete it and sign it.
 
 ## Try it
 
@@ -58,6 +58,6 @@ The narrator is a computer voice, made with the open model [Kokoro-82M](https://
 
 **In a medical emergency, call 15 or 112.** This skill explains paperwork. It doesn't give medical advice.
 
-This is a student project. It isn't run by the French State and it isn't legal advice. Rules change, so check the official link in each guide before you act. For a refusal, an expired permit or an order to leave, contact your school or a legal aid association straight away: deadlines can be very short.
+Started by Lina Mahrouch, being completed with first-year AI students. It isn't run by the French State and it isn't legal advice. Rules change, so check the official link in each guide before you act. For a refusal, an expired permit or an order to leave, contact your school or a legal aid association straight away: deadlines can be very short.
 
 Your plan stays in your browser and in the file you save. What you share with Claude is handled under your Claude account's privacy settings.
