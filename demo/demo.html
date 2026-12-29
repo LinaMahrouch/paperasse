@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperasse</title>
+<style>
+:root{--ink:#14213d;--blue:#1d4fd8;--red:#d4313f;--paper:#fff;--soft:#51607d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#b9cbe2;color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+#view{position:fixed;inset:0;margin:auto;display:block;touch-action:none;cursor:pointer;max-width:100%;max-height:100%}
+h1,h2{font-family:Rockwell,"Roboto Slab","Bookman Old Style",Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+#head{position:fixed;left:28px;top:22px;pointer-events:none;max-width:50vw}
+h1{font-size:clamp(26px,3.2vw,42px)}#head p{margin:6px 0 0;font-weight:600}
+#bar{position:fixed;left:28px;bottom:22px;right:28px;display:flex;flex-wrap:wrap;gap:10px}
+button,label.b,a.b{font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:2px;padding:11px 15px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,label.b:hover,a.b:hover{background:#e8eefb}
+button.main{background:var(--ink);color:#fff}button.main:hover{background:#26365e}
+button:focus-visible,a:focus-visible,input:focus-visible,label.b:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+#panel{position:fixed;right:28px;top:22px;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;background:var(--paper);border:1.5px solid var(--ink);border-radius:2px;padding:24px 24px 26px}
+#panel h2{font-size:27px;margin-right:38px}#panel .fr{margin:4px 0 14px;color:var(--soft)}
+#panel h3{font-size:16px;margin:18px 0 6px}#panel ul{margin:0;padding:0;list-style:none}
+#panel li label{display:flex;gap:10px;padding:5px 0;cursor:pointer}#panel li input{width:19px;height:19px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+#panel .x{position:absolute;right:14px;top:14px;padding:5px 11px}
+#panel .due{font-weight:700}#panel .late{color:var(--red)}
+#panel .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#panel p{margin:8px 0}#panel .chk{font-size:14px;color:var(--soft)}
+#msg{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 17px;border-radius:2px;max-width:90vw}
+[hidden]{display:none!important}body.tour #head,body.tour #bar,body.tour #panel{display:none}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+@media(max-width:700px){#panel{top:auto;bottom:0;right:0;left:0;width:auto;max-height:58vh}#head{left:16px;max-width:92vw}#bar{left:16px;right:16px}}
+@media(max-width:700px){#panel{z-index:5;padding-bottom:28px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Sheets of French paperwork in the wind. Finished ones are origami birds."></canvas>
+<header id="head"><h1 id="name"></h1><p id="sub"></p></header>
+<aside id="panel" hidden></aside>
+<div id="bar"><button class="main" id="play"></button><button id="rec"></button><button id="save"></button><label class="b"><span id="openT"></span><input type="file" id="open" accept=".json"></label></div>
+<div id="msg" role="status" hidden></div>
+<script type="application/json" id="data">{"name":"Sam","lang":"en","credit":"Sample plan with an invented student","papers":[{"id":"visa","title":"Validate my visa","fr":"Validation du VLS-TS","done":true,"about":"Within 3 months of arriving in France.","docs":["Passport","VLS-TS visa","Address in France","Bank card"],"steps":["Fill in the online form","Pay the tax","Save the confirmation"],"link":"https://www.service-public.gouv.fr/particuliers/vosdroits/F2231","checked":"2026-12-29"},{"id":"cvec","title":"Student life contribution","fr":"Attestation CVEC","done":true,"docs":["Student number (INE)","Bank card"],"steps":["Create an account","Pay or claim the exemption","Download the certificate"],"link":"https://cvec.etudiant.gouv.fr/","checked":"2026-12-29"},{"id":"health","title":"Health insurance","fr":"Inscription à l'Assurance Maladie","done":true,"needs":["visa"],"docs":["Passport","Birth certificate","Enrolment certificate","Validated visa","RIB (bank details)"],"steps":["Register on the student site","Upload the documents","Open an ameli account"],"link":"https://etudiant-etranger.ameli.fr/","checked":"2026-12-29"},{"id":"bank","title":"Bank account","fr":"Ouverture de compte","done":true,"docs":["Passport","Proof of address","Enrolment certificate"],"steps":["Compare two banks","Book an appointment","Get a RIB"],"link":"https://www.service-public.gouv.fr/particuliers/vosdroits/F2417","checked":"2026-12-29"},{"id":"visale","title":"Free rent guarantee","fr":"Garantie Visale","done":true,"docs":["VLS-TS visa","Enrolment certificate"],"steps":["Apply before signing the lease","Send the certificate to the landlord"],"link":"https://www.visale.fr/","checked":"2026-12-29"},{"id":"apl","title":"Housing aid check","fr":"Aide au logement (APL)","needs":["bank"],"docs":["Lease","RIB (bank details)","Scholarship or work contract"],"steps":["Check if I still qualify","Run the simulation on caf.fr"],"link":"https://www.service-public.gouv.fr/particuliers/actualites/A18981","checked":"2026-12-29"},{"id":"permit","title":"Residence permit","fr":"Titre de séjour étudiant","due":"2027-06-30","needs":["visa"],"docs":["Validated visa","Proof of address","Exam results","Proof of money","Photo code"],"steps":["Collect the documents","Apply online 2 to 4 months before the visa ends","Watch for messages every week"],"link":"https://www.service-public.gouv.fr/particuliers/vosdroits/F2231","checked":"2026-12-29"},{"id":"work","title":"Right to work","fr":"Travail étudiant","docs":["Residence permit","Employer's declaration"],"steps":["Check the yearly limit of hours","Remind the employer to declare me"],"link":"https://www.service-public.gouv.fr/particuliers/vosdroits/F2713","checked":"2026-12-29"}]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=i=>document.getElementById(i);let mt;const say=(s,ms=4500)=>{$('msg').textContent=s;$('msg').hidden=false;clearTimeout(mt);if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
+if(!window.THREE){say('The 3D library could not load. Check your internet connection and reload.',0);return}
+
+/* ---------- words ---------- */
+const W={en:{play:'Play the film',rec:'Record for LinkedIn',save:'Save my plan',open:'Open a plan',vs:n=>`${n} vs. French paperwork`,
+ sub:(d,n)=>d===n?'Everything is done. Look at them fly.':`${d} of ${n} done. Click a sheet.`,docs:'You need',steps:'Steps',first:t=>`Do this first: ${t}`,due:'Before',late:'Late:',done:'Done. Fold it.',undo:'Not done after all',link:'Official page',chk:d=>`Rules checked on ${d}. They change, so look at the official page before you pay or send anything.`,
+ c1:(n,d)=>`${n} procedures.${d?` ${d} documents.`:''}`,c2:(d,n)=>d===0?'Not one done yet.':d===n?'All of them done.':`${d} done. ${n-d} to go.`,bad:'That is not a plan file',recOn:'Recording. Keep this tab open until the film ends.',recDone:'Your video is saved.',recNo:'This browser cannot record. Use a screen recorder instead.',close:'Close',made:'Made with Paperasse',todo:'TO DO',ok:'DONE',before:'before'},
+fr:{play:'Lancer le film',rec:'Enregistrer pour LinkedIn',save:'Sauvegarder mon plan',open:'Ouvrir un plan',vs:n=>`${n} contre la paperasse`,
+ sub:(d,n)=>d===n?'Tout est fait. Regardez-les voler.':`${d} sur ${n} terminées. Cliquez sur une feuille.`,docs:'Il vous faut',steps:'Étapes',first:t=>`À faire d'abord : ${t}`,due:'Avant le',late:'En retard :',done:'Terminé. On plie.',undo:'Pas encore terminé',link:'Page officielle',chk:d=>`Règles vérifiées le ${d}. Elles changent : regardez la page officielle avant de payer ou d'envoyer quoi que ce soit.`,
+ c1:(n,d)=>`${n} démarches.${d?` ${d} documents.`:''}`,c2:(d,n)=>d===0?'Aucune terminée pour l’instant.':d===n?'Toutes terminées.':`${d} terminées. Encore ${n-d}.`,bad:"Ce n'est pas un fichier de plan",recOn:"Enregistrement. Gardez cet onglet ouvert jusqu'à la fin du film.",recDone:'Votre vidéo est enregistrée.',recNo:"Ce navigateur ne peut pas enregistrer. Utilisez un enregistreur d'écran.",close:'Fermer',made:'Fait avec Paperasse',todo:'À FAIRE',ok:'FAIT',before:'avant le'}};
+
+/* ---------- plan ---------- */
+const str=(s,n)=>String(s==null?'':s).trim().slice(0,n),date=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s:'';
+function plan(o){
+ if(!o||!Array.isArray(o.papers)||!o.papers.length)return null;
+ return{name:str(o.name,30)||'Me',title:str(o.title,60),credit:str(o.credit,80),lang:W[o.lang]?o.lang:'en',papers:o.papers.slice(0,14).map((p,i)=>({id:str(p.id||'p'+i,40),title:str(p.title,60),fr:str(p.fr,60),about:str(p.about,400),due:date(p.due),done:!!p.done,needs:(Array.isArray(p.needs)?p.needs:[]).map(x=>str(x,40)),
+  docs:(Array.isArray(p.docs)?p.docs:[]).slice(0,14).map(d=>typeof d==='string'?{t:str(d,140),ok:false}:{t:str(d&&d.t,140),ok:!!(d&&d.ok)}),steps:(Array.isArray(p.steps)?p.steps:[]).slice(0,14).map(d=>typeof d==='string'?{t:str(d,240),ok:false}:{t:str(d&&d.t,240),ok:!!(d&&d.ok)}),link:/^https:\/\//.test(p.link||'')?str(p.link,300):'',checked:date(p.checked)}))};
+}
+let D;try{D=plan(JSON.parse($('data').textContent))}catch(e){}
+if(!D)D=plan({papers:[{title:'Paperasse'}]});
+const KEY='paperasse:'+D.name+':'+D.papers.map(p=>p.id).join();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)D.papers.forEach(p=>{const q=s[p.id];if(q){p.done=q.done;p.docs.forEach((d,i)=>d.ok=!!q.docs[i]);p.steps.forEach((d,i)=>d.ok=!!q.steps[i])}})}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(D.papers.map(p=>[p.id,{done:p.done,docs:p.docs.map(d=>d.ok),steps:p.steps.map(d=>d.ok)}]))))}catch(e){}};
+let w=W[D.lang];const fmt=d=>d?new Date(d+'T12:00').toLocaleDateString(D.lang==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+const doneN=()=>D.papers.filter(p=>p.done).length,blocked=p=>p.needs.map(i=>D.papers.find(q=>q.id===i)).filter(q=>q&&!q.done);
+
+/* ---------- renderer and sky ---------- */
+const V=THREE.Vector3,Qn=THREE.Quaternion,cv=$('view'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true});R.setPixelRatio(1);R.autoClear=false;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,900);
+const SUN=new V(.42,.34,-.84).normalize();
+const U={uT:{value:0},uClear:{value:0},uSun:{value:SUN},uAtlas:{value:null}};
+const SKY=`uniform float uClear;uniform vec3 uSun;vec3 sky(vec3 d){float h=clamp(d.y,-.15,1.);
+vec3 a=mix(vec3(.66,.70,.76),vec3(.99,.71,.62),uClear),m=mix(vec3(.55,.61,.70),vec3(.80,.80,.90),uClear),t=mix(vec3(.33,.40,.52),vec3(.22,.45,.83),uClear);
+vec3 c=mix(a,m,smoothstep(-.05,.16,h));c=mix(c,t,smoothstep(.10,.75,h));float s=max(dot(normalize(d),uSun),0.);c+=vec3(1.,.72,.45)*(pow(s,7.)*.30+pow(s,60.)*.35)*(.25+.75*uClear);c=mix(c,vec3(1.,.97,.90),smoothstep(.9968,.9976,s)*(.35+.65*uClear));return c;}`;
+const sky=new THREE.Mesh(new THREE.SphereGeometry(700,40,24),new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SKY+'varying vec3 d;void main(){gl_FragColor=vec4(sky(normalize(d)),1.);}'}));sky.renderOrder=-9;scene.add(sky);
+
+/* ---------- cut-paper hills ---------- */
+const rnd=a=>{const s=Math.sin(a*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+[[-150,26,.86],[-112,17,.68],[-80,9,.48],[-54,2,.26],[-34,-3.5,.06]].forEach(([z,top,far],k)=>{const n=240,wd=520,p=[],id=[];for(let i=0;i<=n;i++){const x=(i/n-.5)*wd,y=top-14+9*Math.sin(x*.021+k*2.1)+5*Math.sin(x*.053+k*4.7)+1.6*Math.sin(x*.17+k)+(k===4?-1:0);p.push(x,y,0,x,-90,0);if(i<n){const a=i*2;id.push(a,a+1,a+2,a+1,a+3,a+2)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(id);const top0=[];for(let i=0;i<=n;i++)top0.push(0,1);g.setAttribute('e',new THREE.Float32BufferAttribute(top0,1));
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{...U,uFar:{value:far}},side:THREE.DoubleSide,vertexShader:'attribute float e;varying float v;varying vec3 w;void main(){v=e*92.;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:SKY+`varying float v;varying vec3 w;uniform float uFar;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){vec3 n=mix(vec3(.20,.27,.40),vec3(.13,.26,.56),uClear),f=sky(vec3(0.,.02,-1.));vec3 c=mix(n,f,uFar);c+=.10*exp(-v*1.6)*(1.-uFar*.5);c-=.07*smoothstep(0.,26.,v)*(1.-uFar);c+=(h(floor(w.xy*9.))-.5)*.018;gl_FragColor=vec4(c,1.);}`}));m.position.z=z;m.renderOrder=-8+k;scene.add(m)});
+
+/* ---------- one square of paper that can become a bird ----------
+   x = across the wings, y = up, z = forward. flat -> folded in half -> bird */
+const F={N:[0,0,1],S:[0,0,-1],E:[1,0,0],C:[0,0,0],n1:[0,0,.45],n2:[0,0,.8],s1:[0,0,-.45],a:[.45,0,.55],b:[.45,0,-.55],h:[.2,0,.8],t:[.2,0,-.8]};
+const B={N:[0,.40,1.05],S:[0,.62,-1.08],E:[1.12,.30,-.10],C:[0,-.10,0],n1:[0,-.12,.36],n2:[0,.60,.80],s1:[0,-.08,-.36],a:[.10,.16,.30],b:[.10,.15,-.34],h:[.035,.56,.74],t:[.03,.44,-.82]};
+const TR=[['N','n2','h'],['h','n2','a'],['n2','n1','a'],['n1','C','a'],['a','C','E'],['E','C','b'],['C','s1','b'],['b','s1','t'],['s1','S','t']];
+const p0=[],p1=[],p2=[],uv=[],wing=[];
+for(const m of[1,-1])for(const t of TR){const q=m>0?t:[t[0],t[2],t[1]];for(const k of q){const f=F[k],b=B[k],x=f[0]*m,z=f[2];p0.push(x,0,z);p1.push(x*.16,Math.abs(x)*.97,z);p2.push(b[0]*m,b[1],b[2]);uv.push((x-z)/2+.5,(x+z)/2+.5);wing.push(k==='E'?m:0)}}
+const AMB=820,MAX=AMB+14,g=new THREE.InstancedBufferGeometry();
+g.setAttribute('position',new THREE.Float32BufferAttribute(p0,3));g.setAttribute('p1',new THREE.Float32BufferAttribute(p1,3));g.setAttribute('p2',new THREE.Float32BufferAttribute(p2,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('wing',new THREE.Float32BufferAttribute(wing,1));
+const iP=new THREE.InstancedBufferAttribute(new Float32Array(MAX*4),4),iQ=new THREE.InstancedBufferAttribute(new Float32Array(MAX*4),4),iI=new THREE.InstancedBufferAttribute(new Float32Array(MAX*4),4),iC=new THREE.InstancedBufferAttribute(new Float32Array(MAX*3),3);[iP,iQ,iI].forEach(a=>a.setUsage(THREE.DynamicDrawUsage));
+g.setAttribute('iP',iP);g.setAttribute('iQ',iQ);g.setAttribute('iI',iI);g.setAttribute('iC',iC);
+const CO=['#2356e8','#2356e8','#f2f5fb','#ff6f61','#ffd0c7','#8fb6ff','#e2323f'].map(h=>new THREE.Color(h));for(let i=0;i<MAX;i++){const c=CO[Math.floor(rnd(i*1.9)*CO.length)];iC.array.set([c.r,c.g,c.b],i*3)}
+const mat=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,extensions:{derivatives:true},vertexShader:`attribute vec3 p1,p2,iC;attribute float wing;attribute vec4 iP,iQ,iI;uniform float uT;varying vec2 vU;varying vec3 vW,vC;varying float vF,vCell,vGlow;
+vec3 rot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}float e(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+void main(){float f=iI.x;vec3 p=mix(position,p1,e(f));p=mix(p,p2,e(f-1.));float fl=e(f-1.4)*abs(wing),ph=sin(uT*(5.+1.6*fract(iI.z*3.7))+iI.z*6.28);p.y+=fl*(ph*.55+.1);p.x*=1.-fl*.16*(1.-cos(ph*1.1));
+float c=1.-e(f*1.4);p.y+=c*iI.w*(sin(position.x*2.1+uT*1.9+iI.z*20.)*.13+sin(position.z*2.6-uT*1.5+iI.z*9.)*.11);
+vec3 w=rot(iQ,p*iP.w)+iP.xyz;vW=w;vU=uv;vF=f;vCell=floor(iI.y);vGlow=fract(iI.y);vC=iC;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+fragmentShader:SKY+`uniform sampler2D uAtlas;varying vec2 vU;varying vec3 vW,vC;varying float vF,vCell,vGlow;
+void main(){vec3 n=normalize(cross(dFdx(vW),dFdy(vW))),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;float ce=floor(vCell+.5);vec2 cell=vec2(ce-4.*floor((ce+.5)/4.),3.-floor((ce+.5)/4.));vec4 ink=texture2D(uAtlas,(cell+clamp(vU,.004,.996))*.25,-.6);
+bool printed=PRINT;vec3 b=printed?ink.rgb:mix(vC,vec3(.95,.96,.98),1.-smoothstep(.0,.5,vF)*1.);if(!printed)b*=.97+.03*ink.r;
+float d=dot(n,uSun);vec3 amb=mix(vec3(.60,.65,.74),vec3(.62,.68,.86),uClear)*(.80+.28*n.y),sun=mix(vec3(.34,.33,.32),vec3(.72,.56,.42),uClear);
+vec3 c=b*(amb+sun*max(d,0.)+sun*vec3(1.,.82,.66)*max(-d,0.)*.62);float bird=smoothstep(1.2,2.,vF);c+=b*bird*(.20+.16*max(-d,0.));float rim=pow(1.-abs(dot(n,v)),3.);c+=rim*.10*sun;
+c+=vGlow*b*.45;float z=distance(vW,cameraPosition);c=mix(c,sky(-v),(1.-exp(-pow(max(z-9.,0.)*.0125,1.35)))*(1.-vGlow));gl_FragColor=vec4(c,1.);}`.replace('PRINT','gl_FrontFacing')});
+const paper=new THREE.Mesh(g,mat);paper.frustumCulled=false;scene.add(paper);
+
+/* ---------- the printed sheets ---------- */
+const at=document.createElement('canvas');at.width=at.height=3072;const ax=at.getContext('2d'),tex=new THREE.CanvasTexture(at);tex.anisotropy=8;tex.minFilter=THREE.LinearMipmapLinearFilter;U.uAtlas.value=tex;
+const SLAB='Rockwell,"Roboto Slab","Bookman Old Style",Georgia,serif',SANS='"Segoe UI",system-ui,sans-serif';
+function lines(c,s,m){const o=[];let l='';for(const x of String(s).split(/\s+/)){const n=l?l+' '+x:x;if(l&&c.measureText(n).width>m){o.push(l);l=x}else l=n}if(l)o.push(l);return o}
+function sheet(i,p){const S=768,x=(i%4)*S,y=Math.floor(i/4)*S;ax.save();ax.translate(x,y);ax.beginPath();ax.rect(0,0,S,S);ax.clip();ax.fillStyle='#fdfdfb';ax.fillRect(0,0,S,S);ax.fillStyle='#1b3fae';ax.strokeStyle='#1b3fae';
+ ax.fillRect(48,46,96,12);ax.font=`600 24px ${SANS}`;ax.textAlign='right';ax.fillText(`N° ${String(i+1).padStart(2,'0')} / ${String(D.papers.length).padStart(2,'0')}`,S-48,62);ax.textAlign='left';
+ let z=76;const T=p?p.fr||p.title:'Pièce justificative';do{ax.font=`700 ${z}px ${SLAB}`;z-=4}while((lines(ax,T,S-96).length>3||lines(ax,T,S-96).some(l=>ax.measureText(l).width>S-90))&&z>34);let Y=140;ax.fillStyle='#14213d';lines(ax,T,S-96).forEach(l=>{ax.fillText(l,46,Y);Y+=z*1.12+4});
+ if(p&&p.fr&&p.fr!==p.title){ax.font=`500 30px ${SANS}`;ax.fillStyle='#51607d';lines(ax,p.title,S-96).slice(0,2).forEach(l=>{ax.fillText(l,48,Y+4);Y+=36})}
+ Y=Math.max(Y+22,340);ax.lineWidth=2.5;const docs=p?p.docs:[];for(let k=0;k<6&&Y<S-150;k++){ax.strokeStyle='#8fa3d6';ax.strokeRect(48,Y-20,24,24);if(docs[k]&&docs[k].ok||p&&p.done){ax.strokeStyle='#d4313f';ax.lineWidth=5;ax.beginPath();ax.moveTo(52,Y-10);ax.lineTo(60,Y);ax.lineTo(76,Y-26);ax.stroke();ax.lineWidth=2.5}
+  if(docs[k]){ax.font=`500 25px ${SANS}`;ax.fillStyle='#14213d';let s=docs[k].t;while(ax.measureText(s).width>S-180&&s.length>4)s=s.slice(0,-2);ax.fillText(s+(s===docs[k].t?'':'…'),90,Y)}else{ax.fillStyle='#d7dff2';ax.fillRect(90,Y-14,(320+rnd(i*7+k)*260),11)}Y+=47}
+ if(p){ax.save();ax.translate(S-178,S-118);ax.rotate(-.16);const c=p.done?'#d4313f':'#1b3fae';ax.strokeStyle=ax.fillStyle=c;ax.lineWidth=6;ax.globalAlpha=.88;ax.strokeRect(-130,-48,260,96);ax.lineWidth=2;ax.strokeRect(-121,-39,242,78);ax.textAlign='center';ax.font=`700 42px ${SLAB}`;ax.fillText(p.done?w.ok:w.todo,0,p.due&&!p.done?0:15);if(p.due&&!p.done){ax.font=`600 20px ${SANS}`;ax.fillText(w.before+' '+fmt(p.due).replace(/ \d{4}$/,''),0,28)}ax.restore()}
+ ax.restore()}
+function print(){for(let i=0;i<16;i++)sheet(i,D.papers[i]);tex.needsUpdate=true}
+
+/* ---------- movement ---------- */
+const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},seeds=Array.from({length:MAX},(_,i)=>[1,2,3,4,5,6,7].map(k=>rnd(i*3.17+k*11.3)));
+const path=(u,o)=>o.set(Math.sin(u)*30,9.5+Math.sin(u*2.3+1)*4.5,-20+Math.cos(u)*21);
+const a=new V(),b=new V(),c=new V(),m4=new THREE.Matrix4(),q1=new Qn(),q2=new Qn(),eu=new THREE.Euler(),UP=new V(0,1,0),X=new V(),Y=new V(),Z=new V();
+function look(dir,bank,out){Z.copy(dir).normalize();X.crossVectors(UP,Z).normalize();Y.crossVectors(Z,X);X.applyAxisAngle(Z,bank);Y.applyAxisAngle(Z,bank);m4.makeBasis(X,Y,Z);return out.setFromRotationMatrix(m4)}
+function put(i,p,s,q,f,cell,ph,wind){iP.array.set([p.x,p.y,p.z,s],i*4);iQ.array.set([q.x,q.y,q.z,q.w],i*4);iI.array.set([f,cell,ph,wind],i*4)}
+let T=0,prog=0;const mains=D.papers.map(()=>({f:0,sel:0,tt:0}));
+function flockAt(s,t,o,dir,spread=1){const u=t*.17+s[0]*1.9+s[5]*.3;path(u,o);path(u+.02,dir).sub(o);o.x+=(s[1]-.5)*20*spread;o.y+=(s[2]-.5)*13*spread+Math.sin(t*.9+s[3]*20)*.5;o.z+=(s[4]-.5)*20*spread}
+function ambient(t,pr,storm){for(let i=0;i<AMB;i++){const s=seeds[i],k=Math.min(1,Math.max(0,(pr*1.07-s[6])/.07)),e=ease(k);
+ const r=(9+44*Math.pow(s[0],.75))*(1+.12*Math.sin(t*.4+s[1]*9))*(1-.35*storm),an=s[1]*6.283+t*(2.6/Math.sqrt(r))*(.55+.5*s[2]);a.set(Math.cos(an)*r,-9+s[3]*30+Math.sin(t*.7+s[4]*20)*1.5,-24+Math.sin(an)*r*.8+storm*16);
+ eu.set(t*(.5+s[2])+s[3]*9,t*(.35+.6*s[4])+s[0]*9,t*(.4*s[5])+s[1]*9);q1.setFromEuler(eu);
+ if(e>0){flockAt(s,t,b,c);look(c,Math.sin(t*.5+s[0]*6)*.25,q2);a.lerp(b,e);q1.slerp(q2,ease(k*1.6))}
+ if(a.distanceTo(cam.position)<3.4)a.y-=60;put(i,a,.62+.55*s[5],q1,k*2,Math.floor(s[2]*15.99),s[4],1.1)}}
+const rx=new V(),ux=new V(),nx=new V();
+function facing(p,out,tx,ty){nx.copy(cam.position).sub(p).normalize();rx.crossVectors(UP,nx).normalize();ux.crossVectors(nx,rx);rx.addScaledVector(nx,tx).normalize();ux.addScaledVector(nx,ty).normalize();X.copy(rx).add(ux).normalize();Z.copy(ux).sub(rx).normalize();Y.crossVectors(Z,X).normalize();X.crossVectors(Y,Z);m4.makeBasis(X,Y,Z);return out.setFromRotationMatrix(m4)}
+function grid(i,o){const n=D.papers.length,as=cam.aspect,panel=!P&&pick>=0,cols=as<.9?(n>8?3:2):Math.min(n,n>4?Math.ceil(n/2):n),rows=Math.ceil(n/cols),gx=2.75,gy=2.72,col=i%cols,row=Math.floor(i/cols),inRow=row===rows-1?n-cols*(rows-1):cols;return o.set((col-(inRow-1)/2)*gx,((rows-1)/2-row)*gy+.1,0).setZ(-Math.abs(col-(inRow-1)/2)*.22)}
+const dist=()=>{const tall=P&&cam.aspect<.9?1.9:0;const n=D.papers.length,as=cam.aspect,cols=as<.9?(n>8?3:2):Math.min(n,n>4?Math.ceil(n/2):n),rows=Math.ceil(n/cols),k=2*Math.tan(cam.fov*Math.PI/360);return Math.max((rows*2.72+2.6+tall)/k,(cols*2.75+1)/k/as)+.6};
+
+/* ---------- words on the picture ---------- */
+const hc=document.createElement('canvas'),hx=hc.getContext('2d'),ht=new THREE.CanvasTexture(hc);ht.minFilter=THREE.LinearFilter;ht.generateMipmaps=false;const hs=new THREE.Scene(),ho=new THREE.OrthographicCamera(-1,1,1,-1,0,1);hs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:ht,transparent:true,depthTest:false})));let hk='';
+const band=(t,a,b,f=.45)=>Math.min(1,Math.max(0,(t-a)/f))*Math.min(1,Math.max(0,(b-t)/f));
+function words(it){it=it.filter(i=>i[3]>0);const k=JSON.stringify([it,hc.width]);if(k===hk)return;hk=k;hx.clearRect(0,0,hc.width,hc.height);const S=Math.min(hc.height,hc.width*1.15);
+ it.forEach(([s,z,y,al,fam,label])=>{let px=z*S;hx.font=`700 ${px}px ${fam===1?SANS:SLAB}`;let L=lines(hx,s,hc.width*.84);if(L.length>1)for(let m=.8;m>.4;m-=.04){const q=lines(hx,s,hc.width*m);if(q.length>L.length)break;L=q}hx.textAlign='center';hx.globalAlpha=al;const lh=px*1.16;
+  L.forEach((l,i)=>{const yy=y*hc.height+(i-(L.length-1)/2)*lh,wd=hx.measureText(l).width;hx.fillStyle=label?'#14213d':'#fff';hx.fillRect(hc.width/2-wd/2-px*.36,yy-px*.66,wd+px*.72,lh+1)});hx.fillStyle=label?'#fff':'#14213d';L.forEach((l,i)=>hx.fillText(l,hc.width/2,y*hc.height+(i-(L.length-1)/2)*lh+px*.27));hx.globalAlpha=1});ht.needsUpdate=true}
+
+/* ---------- film ---------- */
+let P=null,PT=0,pick=-1,mx=0,my=0,px=0,py=0,cz=0;
+function film(){const d=D.papers.map((p,i)=>p.done?i:-1).filter(i=>i>=0),st=Math.max(1.25,Math.min(1.8,13/Math.max(1,d.length))),t0=10.2,t1=t0+d.length*st+(d.length?1.2:2.4);return{d,st,t0,t1,len:t1+(d.length?13:6.5)}}
+function pose(t){const A=new V(Math.sin(t*.5)*5,1+Math.sin(t*.7)*1.6,2-t*.6),LA=new V(Math.sin(t*.4+1)*8,3,-30),B1=new V(Math.sin(t*.35)*.6,.25,dist()),LB=new V(0,cam.aspect<.9?-.75:-.3,0),e=ease((t-4.2)/3.4);const p=A.lerp(B1,e),l=LA.lerp(LB,e);
+ if(P.d.length&&t>P.t1-.4){const u=t-P.t1,f=ease((u+.4)/3.6),g=ease((u-7)/4);const fu=T*.17+.42;path(fu-.5,a);path(fu+.12,b);const p2=a.clone().add(new V(0,2.2,5)),l2=b.clone();const p3=new V(0,5.5,26),l3=new V(0,9.5,-20);p2.lerp(p3,g);l2.lerp(l3,g);p.lerp(p2,f);l.lerp(l2,f)}return{p,l}}
+
+/* ---------- drawing ---------- */
+let size=[0,0],clock=0,last=0,rec=null,frozen=false;
+function resize(w0,h0,css){if(size[0]===w0&&size[1]===h0)return;size=[w0,h0];R.setSize(w0,h0,false);cv.style.width=css?'100%':'auto';cv.style.height=css?'100%':'100vh';hc.width=w0;hc.height=h0;ht.dispose();hk='';cam.aspect=w0/h0;cam.updateProjectionMatrix();cz=dist()}
+function frame(dt){
+ U.uT.value=T;const n=D.papers.length,target=doneN()/n;let storm=0,fd=null,it=[];
+ if(P){const t=PT;const q=pose(t);cam.position.copy(q.p);cam.lookAt(q.l);storm=1-ease((t-3.6)/4);const k=P.d.length?Math.min(P.d.length,Math.max(0,(t-P.t0-.5)/P.st)):0;prog=k/n;fd=i=>{const j=P.d.indexOf(i);return j<0?0:Math.max(0,t-P.t0-j*P.st)};
+  it.push([D.title||w.vs(D.name),.088,.44,band(t,.5,4.4)]);it.push([w.c1(n,new Set(D.papers.flatMap(p=>p.docs.map(d=>d.t.toLowerCase()))).size),.058,.92,band(t,5.6,9.6)]);P.d.forEach((i,j)=>{const s=P.t0+j*P.st;it.push([D.papers[i].title,.05,.92,band(t,s,s+P.st-.04,.2),0,1])});
+  const e0=P.t1+(P.d.length?.8:-1.6);it.push([w.c2(P.d.length,n),.076,.86,band(t,e0,P.len-.2)]);it.push([D.credit||w.made,.032,.95,band(t,e0+2,P.len-.2),1])}
+ else{prog+=(target-prog)*Math.min(1,dt*.9);px+=(mx-px)*Math.min(1,dt*3);py+=(my-py)*Math.min(1,dt*3);const sh=pick>=0&&cam.aspect>1?1.9:0;cz+=((pick>=0?dist()*1.02:dist())-cz)*Math.min(1,dt*4);cam.position.set(px*1.6+sh,.3+py*.9+Math.sin(T*.3)*.12,cz);cam.lookAt(sh,.05,0)}
+ U.uClear.value=ease(prog*1.05);sky.position.copy(cam.position);cam.updateMatrixWorld();ambient(T,prog,storm);
+ for(let i=0;i<14;i++){const j=AMB+i;if(i>=n){put(j,a.set(0,-999,0),.01,q1.identity(),0,0,0,0);continue}
+  const M=mains[i],s=seeds[j];let tt;if(fd)tt=fd(i);else{const to=D.papers[i].done?3.6:0;M.tt+=Math.sign(to-M.tt)*Math.min(Math.abs(to-M.tt),dt*(to?1:2.6));tt=M.tt}const f=2*Math.min(1,Math.max(0,(tt-.3)/1.15)),fly=ease((tt-1.55)/1.5),near=ease(tt/.55)*(1-fly);
+  M.sel+=((pick===i&&!P?1:0)-M.sel)*Math.min(1,dt*7);const wait=!D.papers[i].done&&blocked(D.papers[i]).length;
+  grid(i,a);a.y+=Math.sin(T*.9+i*1.7)*.07;a.x+=Math.sin(T*.6+i)*.04;a.z+=M.sel*1.5-(wait?.5:0);let intro=P?ease((PT-4.6-i*.16)/2.4):ease((clock-.3-i*.09)/1.8);facing(a,q1,Math.sin(T*.8+i*2)*.13*(1-M.sel),Math.cos(T*.7+i)*.09*(1-M.sel));
+  if(intro<1){const an=s[1]*6.28+T*.8;b.set(Math.cos(an)*17,-4+s[2]*14,-14+Math.sin(an)*12);eu.set(T*2+i,T*1.4,i);q2.setFromEuler(eu);b.lerp(a,intro);a.copy(b);q2.slerp(q1,intro);q1.copy(q2)}
+  if(near>0){b.set(0,P&&cam.aspect<.9?.1:.25,cam.position.z*.52);b.x=cam.position.x*.5*(P?0:1);a.lerp(b,near);c.set(.75,.18,.62);look(c,-.42,q2);q1.slerp(q2,ease(f-.55))}const e=fly;if(e>0){const u=T*.55+i*2.4;if(P){flockAt(s,T,b,c,.45)}else{b.set(Math.sin(u)*(5.2+s[0]*2),2.6+s[1]*1.6+Math.sin(u*1.7)*.8,-3.4+Math.cos(u)*3.2);c.set(Math.cos(u),.12*Math.cos(u*1.7),-Math.sin(u))}look(c,-.3,q2);a.lerp(b,e*e);a.y+=Math.sin(e*Math.PI)*1.2;q1.slerp(q2,e)}
+  const gone=P&&!D.papers[i].done?1-ease((PT-P.t1+.6)/1.2):1;put(j,a,(1.62-(e*.62))*Math.max(.001,gone),q1,f,i+(f<.1?.35+.3*M.sel-(wait?.3:0):.12),s[4],.55*(1-M.sel*.8))}
+ [iP,iQ,iI].forEach(x=>x.needsUpdate=true);words(it);R.clear();R.render(scene,cam);if(it.length)R.render(hs,ho);
+}
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(frozen)return;clock+=dt;T+=dt;if(!rec){const r=Math.min(devicePixelRatio,2);resize(Math.round(innerWidth*r),Math.round(innerHeight*r),true)}if(P){PT+=dt;if(PT>=P.len)stop(true)}frame(dt)}
+function start(){show(-1);P=film();PT=0;document.body.classList.add('tour')}
+function stop(ok){P=null;prog=doneN()/D.papers.length;mains.forEach((m,i)=>m.tt=D.papers[i].done?3.6:0);document.body.classList.remove('tour');if(rec)rec(ok)}
+
+/* ---------- panel ---------- */
+const el=(n,s,k)=>{const e=document.createElement(n);if(s!=null)e.textContent=s;if(k)e.className=k;return e};
+function head(){const n=D.papers.length;$('name').textContent=D.title||w.vs(D.name);document.title=$('name').textContent;$('sub').textContent=w.sub(doneN(),n)}
+function show(i){pick=i;const p=$('panel');p.replaceChildren();p.hidden=i<0;if(i<0)return;const d=D.papers[i],x=el('button','×','x');x.setAttribute('aria-label',w.close);x.onclick=()=>show(-1);p.append(x,el('h2',d.title));if(d.fr&&d.fr!==d.title)p.append(el('p',d.fr,'fr'));
+ const bl=blocked(d);if(bl.length&&!d.done)p.append(el('p',w.first(bl.map(q=>q.title).join(', ')),'due late'));if(d.due&&!d.done){const l=new Date(d.due+'T23:59')<new Date();p.append(el('p',(l?w.late:w.due)+' '+fmt(d.due),'due'+(l?' late':'')))}if(d.about)p.append(el('p',d.about));
+ for(const[k,t]of[['docs',w.docs],['steps',w.steps]])if(d[k].length){const u=el('ul');d[k].forEach(o=>{const li=el('li'),lb=el('label'),c=el('input');c.type='checkbox';c.checked=o.ok;c.onchange=()=>{o.ok=c.checked;keep();print()};lb.append(c,el('span',o.t));li.append(lb);u.append(li)});p.append(el('h3',t),u)}
+ const go=el('div',null,'go'),b=el('button',d.done?w.undo:w.done,d.done?'':'main');b.onclick=()=>{d.done=!d.done;keep();print();head();show(-1)};go.append(b);if(d.link){const l=el('a',w.link,'b');l.href=d.link;l.target='_blank';l.rel='noopener';go.append(l)}p.append(go);if(d.checked)p.append(el('p',w.chk(fmt(d.checked)),'chk'));x.focus({preventScroll:true})}
+cv.onclick=e=>{if(P)return;const r=cv.getBoundingClientRect(),mxx=(e.clientX-r.left)/r.width*2-1,myy=1-(e.clientY-r.top)/r.height*2;let best=.0,hit=-1;D.papers.forEach((p,i)=>{const o=AMB+i,v=new V(iP.array[o*4],iP.array[o*4+1],iP.array[o*4+2]),z=v.distanceTo(cam.position);v.project(cam);const h=1.15/z/Math.tan(cam.fov*Math.PI/360),dx=Math.abs(v.x-mxx)*cam.aspect,dy=Math.abs(v.y-myy);if(dx<h&&dy<h&&1/z>best){best=1/z;hit=i}});show(hit===pick?-1:hit)};
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=1-e.clientY/innerHeight*2});addEventListener('keydown',e=>{if(e.key==='Escape')P?stop(false):show(-1)});
+const give=(bl,n)=>{const l=el('a');l.href=URL.createObjectURL(bl);l.download=n;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),20000)},slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'me';
+$('save').onclick=()=>give(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),slug(D.name)+'.plan.json');
+$('open').onchange=async e=>{const f=e.target.files[0];e.target.value='';let q;try{q=plan(JSON.parse(await f.text()))}catch(x){}if(!q){say(w.bad);return}D=q;w=W[D.lang];mains.length=0;D.papers.forEach(p=>mains.push({sel:0,tt:p.done?3.6:0}));clock=0;boot()};
+$('play').onclick=start;$('rec').onclick=()=>{const m=window.MediaRecorder&&cv.captureStream&&['video/mp4;codecs=avc1.640033','video/mp4','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!m){say(w.recNo);return}rec=()=>{};resize(1080,1350,false);const r=new MediaRecorder(cv.captureStream(60),{mimeType:m,videoBitsPerSecond:12e6}),ch=[];let ok=false;r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>{if(ok){give(new Blob(ch,{type:m}),slug(D.name)+'-paperasse'+(m.includes('mp4')?'.mp4':'.webm'));say(w.recDone)}};rec=k=>{ok=k;rec=null;r.stop()};start();r.start(1000);say(w.recOn,3500)};
+function boot(){document.documentElement.lang=D.lang;$('play').textContent=w.play;$('rec').textContent=w.rec;$('save').textContent=w.save;$('openT').textContent=w.open;prog=doneN()/D.papers.length;mains.forEach((m,i)=>m.tt=D.papers[i].done?3.6:0);print();head()}
+boot();if(document.fonts)document.fonts.ready.then(print);
+window.paperasse={start,show,info:()=>P,done(i){D.papers[i].done=true;print();head()},seek(t,W0,H0){frozen=true;if(W0)resize(W0,H0,true);T=20+t;clock=20;if(P)PT=t;frame(P?0.016:.4)},step(dt){T+=dt;frame(dt)}};
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
