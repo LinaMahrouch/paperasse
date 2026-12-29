@@ -32,10 +32,11 @@ nav b{font:800 23px Besley,Georgia,serif}nav div{display:flex;gap:22px}nav a{tex
 #sos{background:var(--red);color:#fff;padding-block:30px;font-weight:600}
 footer{padding:44px max(5vw,16px);font-size:16px}footer .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px 60px}
 @media(max-width:820px){.two,#watch .two{grid-template-columns:minmax(0,1fr)}nav div a:nth-child(-n+2){display:none}.sheet{transform:none}#mean{position:sticky;bottom:0;background:var(--dawn);min-height:0;padding:16px 0 18px;border-top:3px solid var(--ink)}#mean h3{font-size:23px;margin-bottom:6px}#mean p+p{margin-top:6px}}
+#live{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .35s}
 </style></head><body>
 <nav><b>Paperasse</b><div><a href="#letter">The letter</a><a href="#guides">The guides</a><a href="#watch">Watch</a><a href="#get">Get it</a></div></nav>
 <main>
-<section id="story"><div id="stage"><canvas id="film" role="img" aria-label="A storm of French forms. One by one the sheets fold into origami birds, and the sky clears."></canvas>
+<section id="story"><div id="stage"><canvas id="film" role="img" aria-label="A storm of French forms. One by one the sheets fold into origami birds, and the sky clears."></canvas><iframe id="live" src="demo/demo.html#scrub" title="Animated 3D scene" tabindex="-1" aria-hidden="true"></iframe>
 <div class="say" data-a="0" data-b=".12"><h1 class="strip"><span>French paperwork, folded.</span></h1><p class="sub">A free Claude skill for international students in France. It reads the scary letters, plans the rest, and turns every form you finish into a bird.</p><div class="row"><a class="btn" href="#get">Get the skill</a><a class="btn w" href="#watch">Watch with sound</a></div></div>
 <div class="say mid" data-a=".15" data-b=".25"><p class="strip"><span>You arrive with one suitcase. Then comes the paper.</span></p></div>
 <div class="say mid" data-a=".29" data-b=".42"><p class="strip"><span>You finish the first form.</span></p></div>
@@ -54,14 +55,19 @@ footer{padding:44px max(5vw,16px);font-size:16px}footer .in{display:grid;grid-te
 <footer><div class="in"><p>A student project, made in class with Claude. It isn't run by the French State.</p><p>It gives general information, not legal or medical advice. Rules change, so check the official page before you act.</p><p>Lived through one of these? <a href="https://github.com/LinaMahrouch/paperasse/blob/main/CONTRIBUTING.md">Own a guide</a>.</p></div></footer>
 <script>
 const N=72,FY=.5;
-/* ---------- the story: frames follow the scroll ---------- */
-{const box=document.getElementById('story'),cv=document.getElementById('film'),x=cv.getContext('2d'),says=[...box.querySelectorAll('[data-a]')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let set='',im=[],now=-1,want=0,drawn='';
-const load=k=>{if(set===k)return;set=k;im=Array(N);drawn='';const order=[0];for(const s of[16,8,4,2,1])for(let i=0;i<N;i+=s)if(!order.includes(i))order.push(i);let n=0;const mine=k,next=()=>{if(n>=order.length||set!==mine)return;const i=order[n++],p=new Image();p.onload=()=>{if(set===mine)im[i]=p;drawn='';next()};p.onerror=next;p.src=`site/story/${k}${i}.webp`};for(let q=0;q<6;q++)next()};
-const size=()=>{const r=Math.min(devicePixelRatio,2);cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;drawn='';load(cv.clientWidth<cv.clientHeight*.95?'p':'l')};
-const draw=()=>{requestAnimationFrame(draw);const r=box.getBoundingClientRect(),q=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));want=q;if(r.bottom<-50)return;now=now<0||calm?want:now+(want-now)*.14;const i=Math.round(now*(N-1));let j=i;for(let d=0;d<N;d++){if(im[i-d]){j=i-d;break}if(im[i+d]){j=i+d;break}}
+/* ---------- the story: the real 3D scene follows the scroll ---------- */
+{const box=document.getElementById('story'),live=document.getElementById('live'),cv=document.getElementById('film'),x=cv.getContext('2d'),says=[...box.querySelectorAll('[data-a]')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let im=[],now=-1,drawn='',ready=false,plan=false,prev=0,sent='',set='l';
+const get=i=>{const p=new Image();p.onload=()=>{im[i]=p;drawn=''};p.src=`site/story/${set}${i}.webp`};
+const size=()=>{const r=Math.min(devicePixelRatio,2);cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;drawn='';const k=cv.clientWidth<cv.clientHeight*.95?'p':'l';if(k!==set||!im.length){set=k;im=[];get(0);if(plan)pictures()}};
+// only if the 3D cannot run: fall back to still pictures
+const pictures=()=>{plan=true;for(let i=1;i<N;i++)get(i)};
+addEventListener('message',e=>{if(e.source===live.contentWindow&&e.data==='scrub-ready'){ready=true;live.style.opacity=1}});
+addEventListener('load',()=>setTimeout(()=>{if(!ready)pictures()},9000));
+const step=ms=>{requestAnimationFrame(step);const dt=Math.min(.1,(ms-prev)/1000||0);prev=ms;const r=box.getBoundingClientRect(),want=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight))),on=r.bottom>0;
+ now=now<0||calm?want:Math.abs(want-now)<.0002?want:now+(want-now)*(1-Math.exp(-dt*7));const msg=on+' '+now.toFixed(5);if(msg!==sent||!ready){sent=msg;live.contentWindow.postMessage({scrub:now,on},'*')}if(!on)return;
  says.forEach(e=>{const a=+e.dataset.a,b=+e.dataset.b,o=Math.min(1,a<=0?1:(now-a)/.018,b>=1?1:(b-now)/.018);e.style.opacity=Math.max(0,o);e.style.visibility=o>0?'visible':'hidden'});
- const p=im[j],k=j+set;if(!p||k===drawn)return;drawn=k;const s=Math.max(cv.width/p.width,cv.height/p.height),w=p.width*s,h=p.height*s;x.drawImage(p,(cv.width-w)/2,(cv.height-h)*FY,w,h)};
-new ResizeObserver(size).observe(cv);size();draw()}
+ if(ready)return;const i=plan?Math.round(now*(N-1)):0;let p;for(let d=0;d<N&&!p;d++)p=im[i-d]||im[i+d];if(!p||drawn===p.src)return;drawn=p.src;const s=Math.max(cv.width/p.width,cv.height/p.height),w=p.width*s,h=p.height*s;x.drawImage(p,(cv.width-w)/2,(cv.height-h)*FY,w,h)};
+new ResizeObserver(size).observe(cv);size();requestAnimationFrame(step)}
 
 {const M=[["Something is missing.","This isn't a refusal. They have your request and need more papers.","Do now: read on to see which ones."],["Your bank details","A RIB is the sheet with your account number. \"À votre nom\" means the account must be in your own name, not a parent's or a friend's.","Do now: download it from your bank's app."],["A form your landlord fills in","It confirms your rent and your address. You can't write it yourself.","Do now: ask your landlord today. This is the slow one."],["You have 30 days","They count from the day the letter reached you, not from the date printed on it.","Do now: write down the day you received it."],["If you don't answer, they close your file","\"Classée sans suite\" means your request stops. You would have to start again.","Do now: send it by a method that gives you proof."],["Best regards","It sounds serious, but it's only how formal French letters end.","Do now: nothing. Breathe."]];
 const b=[...document.querySelectorAll('.sheet [role=button]')],m=document.getElementById('mean').children,show=i=>{b.forEach((e,j)=>e.setAttribute('aria-pressed',j===i));M[i].forEach((t,k)=>m[k].textContent=t)};b.forEach((e,i)=>{e.onclick=()=>show(i);e.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();show(i)}}});show(3);

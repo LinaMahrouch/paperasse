@@ -167,7 +167,7 @@ function pose(t){const A=new V(Math.sin(t*.5)*5,1+Math.sin(t*.7)*1.6,2-t*.6),LA=
  if(P.d.length&&t>P.t1-.4){const u=t-P.t1,f=ease((u+.4)/3.6),g=ease((u-7)/4);const fu=T*.17+.42;path(fu-.5,a);path(fu+.12,b);const p2=a.clone().add(new V(0,2.2,5)),l2=b.clone();const p3=new V(0,5.5,26),l3=new V(0,9.5,-20);p2.lerp(p3,g);l2.lerp(l3,g);p.lerp(p2,f);l.lerp(l2,f)}return{p,l}}
 
 /* ---------- drawing ---------- */
-let size=[0,0],clock=0,last=0,rec=null,frozen=false;
+let scrub=null,size=[0,0],clock=0,last=0,rec=null,frozen=false;
 function resize(w0,h0,css){if(size[0]===w0&&size[1]===h0)return;size=[w0,h0];R.setSize(w0,h0,false);cv.style.width=css?'100%':'auto';cv.style.height=css?'100%':'100vh';hc.width=w0;hc.height=h0;ht.dispose();hk='';cam.aspect=w0/h0;cam.updateProjectionMatrix();cz=dist()}
 function frame(dt){
  U.uT.value=T;const n=D.papers.length,target=doneN()/n;let storm=0,fd=null,it=[];
@@ -185,7 +185,7 @@ function frame(dt){
   const gone=P&&!D.papers[i].done?1-ease((PT-P.t1+.6)/1.2):1;put(j,a,(1.62-(e*.62))*Math.max(.001,gone),q1,f,i+(f<.1?.35+.3*M.sel-(wait?.3:0):.12),s[4],.55*(1-M.sel*.8))}
  [iP,iQ,iI].forEach(x=>x.needsUpdate=true);words(it);R.clear();R.render(scene,cam);if(it.length)R.render(hs,ho);
 }
-function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(frozen)return;clock+=dt;T+=dt;if(!rec){const r=Math.min(devicePixelRatio,2);resize(Math.round(innerWidth*r),Math.round(innerHeight*r),true)}if(P){PT=P.au&&P.au.state==='running'?Math.max(PT,P.au.currentTime-P.a0):PT+dt;if(PT>=P.len)stop(true)}frame(dt)}
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(frozen||scrub&&!scrub(dt))return;clock+=dt;T+=dt;if(!rec){const r=Math.min(devicePixelRatio,2);resize(Math.round(innerWidth*r),Math.round(innerHeight*r),true)}if(P){PT=P.au&&P.au.state==='running'?Math.max(PT,P.au.currentTime-P.a0):PT+dt;if(scrub)PT=scrub.t;else if(PT>=P.len)stop(true)}frame(dt)}
 function start(){show(-1);P=film();PT=0;document.body.classList.add('tour')}
 /* ---------- sound: narrator, a small score, paper ---------- */
 function score(x,out,f,voices){const o=x.createGain(),t0=voices.t0||0,at=t=>t0+t;o.connect(out);const mus=x.createGain();mus.gain.value=.8;const wet=x.createConvolver(),n=Math.floor(x.sampleRate*2.8),ir=x.createBuffer(2,n,x.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<n;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}wet.buffer=ir;const wg=x.createGain();wg.gain.value=.34;mus.connect(o);mus.connect(wet);wet.connect(wg);wg.connect(o);
@@ -221,6 +221,9 @@ $('open').onchange=async e=>{const f=e.target.files[0];e.target.value='';let q;t
 $('play').onclick=()=>go();$('rec').onclick=()=>{const m=window.MediaRecorder&&cv.captureStream&&(mode()==='off'?['video/mp4;codecs=avc1.640033','video/mp4','video/webm;codecs=vp9','video/webm']:['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']).find(x=>MediaRecorder.isTypeSupported(x));if(!m){say(w.recNo);return}if(busy||P)return;go(au=>{rec=()=>{};resize(1080,1350,false);const vs=cv.captureStream(60);if(au)au.dst.stream.getAudioTracks().forEach(t=>vs.addTrack(t));const r=new MediaRecorder(vs,{mimeType:m,videoBitsPerSecond:8e6,audioBitsPerSecond:16e4}),ch=[];let ok=false;r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>{if(ok){give(new Blob(ch,{type:m}),slug(D.name)+'-paperasse'+(m.includes('mp4')?'.mp4':'.webm'));say(w.recDone)}};rec=k=>{ok=k;rec=null;r.stop()};r.start(1000);say(w.recOn,3500)})};
 function boot(){document.documentElement.lang=D.lang;$('play').textContent=w.play;$('rec').textContent=w.rec;$('save').textContent=w.save;$('openT').textContent=w.open;$('voT').textContent=w.vo;{const q=$('vo'),k=q.value,has=Object.keys(CL).length;q.replaceChildren(...[has&&['on',w.vn],has&&['me',w.vm],['mu',w.vs2],['off',w.v0]].filter(Boolean).map(([v,t])=>{const o=el('option',t);o.value=v;return o}));q.value=k||(has&&D.lang==='en'?'on':'mu')}prog=doneN()/D.papers.length;mains.forEach((m,i)=>m.tt=D.papers[i].done?3.6:0);print();head()}
 boot();if(document.fonts)document.fonts.ready.then(print);
+/* used by the landing page: the scroll decides where the film is */
+if(location.hash==='#scrub'){let p=0,on=true,n=0;$('vo').value='off';start();document.body.classList.add('tour');hs.visible=false;addEventListener('message',e=>{if(e.source===parent&&e.data&&typeof e.data.scrub==='number'){p=Math.min(1,Math.max(0,e.data.scrub));on=e.data.on!==false}});
+ const at=u=>u<.22?3+u/.22*7.1:u<.62?10.1+(u-.22)/.4*5.6:15.7+Math.pow((u-.62)/.38,1.1)*16.5;scrub=()=>{scrub.t=at(p);if(++n===3)parent.postMessage('scrub-ready','*');return on};scrub.t=3}
 window.paperasse={start,go,film,async render(quiet){const f=film(),x=new OfflineAudioContext(2,Math.ceil(f.len*44100),44100),v={t0:0};for(const c of f.say)if(!quiet&&CL[c.k]&&!v[c.k])v[c.k]=await x.decodeAudioData(bytes(CL[c.k].a));const l=x.createDynamicsCompressor();l.threshold.value=-8;l.ratio.value=8;l.connect(x.destination);score(x,l,f,v);return x.startRendering()},show,info:()=>P,done(i){D.papers[i].done=true;print();head()},seek(t,W0,H0,clean){frozen=true;hs.visible=!clean;if(W0)resize(W0,H0,true);T=20+t;clock=20;if(P)PT=t;frame(P?0.016:.4)},step(dt){T+=dt;frame(dt)}};
 requestAnimationFrame(tick);
 })();
