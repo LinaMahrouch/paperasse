@@ -2,3 +2,4 @@
 *.webm
 my-*
 class/
+!site/*.mp4

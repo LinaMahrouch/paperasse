@@ -23,7 +23,7 @@
 
 Just want to look? Open `demo/demo.html` in Chrome or Edge, online. Sam is an invented student.
 
-The landing page is `index.html`. It works once the repository is published with GitHub Pages, or on your computer with a double click.
+**See it live: https://linamahrouch.github.io/paperasse/**
 
 ## The guides
 
