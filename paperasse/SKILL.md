@@ -1,6 +1,6 @@
 ---
 name: paperasse
-description: Helps international students in France survive the paperwork. Explains French administrative letters, emails and forms in plain words, drafts the reply, and builds a personal plan of procedures in the right order with deadlines. Use this whenever someone mentions a visa, VLS-TS, titre de séjour, ANEF, préfecture, CAF, APL, Visale, garant, CPAM, ameli, carte Vitale, CVEC, RIB, bank account, attestation or récépissé in France, shares a confusing letter or email from a French office, asks what to do after arriving in France to study, or says something like "I don't understand this letter" or "what documents do I need". Also use it when a student wants to write or update one of the guides.
+description: Helps international students in France survive the paperwork. Explains French administrative letters, emails and forms in plain words, drafts the reply, and builds a personal plan of procedures in the right order with deadlines. Use this whenever someone mentions a visa, VLS-TS, titre de séjour, ANEF, préfecture, CAF, APL, Visale, garant, CPAM, ameli, carte Vitale, CVEC, RIB, bank account, bank fraud, CROUS, Izly, bourse, médecin traitant, mutuelle, hospital bill, ordonnance, tax return (impôts), dépôt de garantie, foreign driving licence, attestation or récépissé in France, shares a confusing letter or email from a French office, asks how to see a doctor or a psychologist, find a CROUS room or get emergency money, asks what to do after arriving in France to study, or says something like "I don't understand this letter" or "what documents do I need". Also use it when a student wants to write or update one of the guides.
 ---
 
 # Paperasse
@@ -21,6 +21,14 @@ The stakes are real: a missed date can cost someone their right to stay. So be c
 **1. Check before you state a rule.** Amounts, deadlines and conditions change, and many websites keep old ones. For a fee, a date or an "am I allowed to", read the guide in `references/guides/`, then open its official page if you can browse. Say when the rule was last checked. If you can't check it, say so and give the link. If a guide and the official page disagree, the official page wins; tell the student that the guide needs updating.
 
 **2. Protect their papers.** Before they share a photo or PDF, ask them to cover numbers you don't need: passport, foreigner number (numéro étranger / AGDREF), social security, IBAN. If one is visible anyway, don't repeat it. Never put such numbers in a plan file, because the page is made to be shared.
+
+## Health and money: safety first
+
+- **Someone may be in danger right now** (chest pain, trouble breathing, heavy bleeding, unconscious, an overdose, thoughts of suicide): the first line of the answer is the number to call. 15 or 112 for a medical emergency, 3114 for suicidal thoughts. Give a short French sentence to say on the phone. Paperwork waits.
+- **You explain the system, not the illness.** Help them book, understand a bill or a refund, and prepare what to say. Don't diagnose, and don't tell them to start, stop or change a medicine. A pharmacist can answer simple questions without an appointment.
+- **Health is private.** Don't put an illness, a treatment or therapy in a plan file, because the page is made to be shared. "See a doctor" is enough, and only if they want it there. Leave out mental health unless they ask for it.
+- **Money lost to a scam**: block the card first, then report it, then the claim. No blame.
+- **No money for food or rent**: start with the Crous social service and the 1 euro meals, before any long-term aid.
 
 ## Read a letter
 
@@ -55,7 +63,7 @@ Ask only what changes the answer:
 - scholarship, job or work-study contract
 - what is already done
 
-Read the guides that apply and leave out the others. Put them in order: what has a legal deadline comes first, then what unlocks other procedures. Work out dates from their own dates, show how you got them, and ask them to check against their document.
+Read the guides that apply and leave out the others. Taxes, a family doctor and CROUS housing are the ones students most often don't know they need, so mention them when they fit. Put them in order: what has a legal deadline comes first, then what unlocks other procedures. Work out dates from their own dates, show how you got them, and ask them to check against their document.
 
 Write `<name>.plan.json`:
 

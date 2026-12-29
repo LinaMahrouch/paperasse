@@ -11,6 +11,6 @@ One guide takes about an hour if you have already done the procedure.
 
 Claude can help: load the skill and say "I want to write the guide about ...".
 
-**Leave out:** document numbers, other people's names, names of officials, and screenshots with personal details.
+**Leave out:** your own health details, document numbers, other people's names, names of officials, and screenshots with personal details.
 
-**New guides** are welcome: driving licence, going home for the holidays, changing address, doctor's appointments, taxes, moving out.
+**New guides** are welcome: going home for the holidays and coming back, transport cards, phone contracts, having a baby, bringing family, losing your passport, staying after your studies.

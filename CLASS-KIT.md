@@ -3,14 +3,14 @@
 | Time | What you do |
 |---|---|
 | 0:00 | Watch the demo film. Everyone names the French letter that scared them most. |
-| 0:10 | Each student picks one of the 8 guides. Those who haven't done the procedure pair up as testers. |
+| 0:10 | Each student picks two of the 18 guides: one procedure they have done, and one they'd like to understand. Whatever is left stays open for later. |
 | 0:20 | Check every rule on the official page and fix the guide. |
 | 0:50 | Write "What nobody tells you". |
 | 1:10 | Swap guides. The tester asks questions and the owner improves the text. |
 | 1:30 | Each student asks Claude for their own plan, then records their film. |
 | 1:50 | Put the guides together, make the zip again and publish. |
 
-Nobody has to share their immigration situation. A student can use the invented student Sam for the film, or work on the bank, CVEC or Visale guide.
+Nobody has to share their immigration situation. A student can use the invented student Sam for the film, or work on the bank, CVEC, CROUS or tax guide. Nobody has to choose a health guide, or explain why they know about one.
 
 ## Posts
 
