@@ -100,7 +100,7 @@
   {
    "id": "meals",
    "title": "Meals for 1 euro",
-   "fr": "Repas Crous à 1 €",
+   "fr": "Repas Crous à 1€",
    "done": true,
    "needs": [
     "cvec"
@@ -207,7 +207,8 @@
     "Compare two mutuelles if it says no"
    ],
    "link": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10027",
-   "checked": "2026-12-29"
+   "checked": "2026-12-29",
+   "kind": "cover"
   },
   {
    "id": "crous",

@@ -92,6 +92,7 @@ Write `<name>.plan.json`:
 - `name` is public: a first name or a nickname.
 - `fr` is the name printed on the sheet. `needs` lists the `id`s that must be finished first.
 - `checked` is the date the rules were really checked, not today's date by habit.
+- `kind` tells the narrator which line to say when the sheet folds. Use the closest: `visa`, `cvec`, `health`, `bank`, `visale`, `meals`, `doctor`, `apl`, `permit`, `work`, `cover` (extra health cover), `crous`, `tax`, `aid` (emergency money), `move`, `drive`. Leave it out for anything else and the narrator says a general line.
 - Up to 14 papers. Leave `due` out when there is no date.
 
 Then build the page:
@@ -102,9 +103,29 @@ node scripts/build.mjs my-papers.html sam.plan.json
 
 Without Node, copy `assets/flock.html` and replace `__PLAN__` with the JSON, writing `<` as `\u003c`. Don't rewrite the page.
 
+`__VOICE__` holds the narrator, and `build.mjs` fills it in from `assets/voice.json`. Never open that file: it is only sound. If you build by hand, leave `__VOICE__` as it is and the film plays with music only.
+
 Tell the student: open it in Chrome or Edge, online. Click a sheet to see its documents and steps. When a procedure is finished, press "Done. Fold it." and it becomes a bird. **Record for LinkedIn** saves a vertical video. Ticks stay in that browser, and **Save my plan** gives them the file to bring back here.
 
 Mention that the video shows the names of their procedures. If they would rather not show one, make a copy without it.
+
+## Tell the story
+
+The film is a one-minute story: they arrive, the paper comes, they fold it, it flies. **Sound** on the page has four choices: the narrator (English), their own voice, music only, or silent. The narrator follows the procedures that are done, seven at most.
+
+**Their own voice is the best version.** Offer it: "Do you want to tell it yourself?" Then ask three or four small questions: what they brought with them, the paper that nearly broke them, who helped, what they'd tell someone landing tomorrow. Write their lines from their answers, in their words, and add them to the plan:
+
+```json
+"story": {
+  "open": ["I landed in Toulouse with one suitcase.", "Nobody warned me about the paper."],
+  "papers": { "visa": "The visa took me three evenings.", "bank": "Four banks said no. The fifth said yes." },
+  "end": ["Then one day, my letterbox was empty.", "I have never been so happy about nothing."]
+}
+```
+
+- `open` has up to 3 lines and `end` up to 4. `papers` uses each paper's `id`. 110 characters per line, short enough to say in one breath.
+- Only write what happened to them. Don't add drama, and leave out health, money trouble or immigration problems unless they ask for them, because the video will be public.
+- These lines are used only with "My own voice". They appear at the bottom of the film as captions, and the student reads them out loud while it records. The page needs the microphone, and headphones help.
 
 ## Write a guide
 

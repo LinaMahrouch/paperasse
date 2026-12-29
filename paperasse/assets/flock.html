@@ -27,6 +27,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,label.b:focus-within{ou
 #panel p{margin:8px 0}#panel .chk{font-size:14px;color:var(--soft)}
 #msg{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 17px;border-radius:2px;max-width:90vw}
 [hidden]{display:none!important}body.tour #head,body.tour #bar,body.tour #panel{display:none}
+.pick select{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer;margin:-4px 0}.pick select:focus-visible{outline:none}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 @media(max-width:700px){#panel{top:auto;bottom:0;right:0;left:0;width:auto;max-height:58vh}#head{left:16px;max-width:92vw}#bar{left:16px;right:16px}}
 @media(max-width:700px){#panel{z-index:5;padding-bottom:28px}}
@@ -36,9 +37,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <canvas id="view" aria-label="Sheets of French paperwork in the wind. Finished ones are origami birds."></canvas>
 <header id="head"><h1 id="name"></h1><p id="sub"></p></header>
 <aside id="panel" hidden></aside>
-<div id="bar"><button class="main" id="play"></button><button id="rec"></button><button id="save"></button><label class="b"><span id="openT"></span><input type="file" id="open" accept=".json"></label></div>
+<div id="bar"><button class="main" id="play"></button><button id="rec"></button><button id="save"></button><label class="b pick"><span id="voT"></span> <select id="vo"></select></label><label class="b"><span id="openT"></span><input type="file" id="open" accept=".json"></label></div>
 <div id="msg" role="status" hidden></div>
 <script type="application/json" id="data">__PLAN__</script>
+<script type="application/json" id="vox">__VOICE__</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
@@ -49,16 +51,17 @@ if(!window.THREE){say('The 3D library could not load. Check your internet connec
 /* ---------- words ---------- */
 const W={en:{play:'Play the film',rec:'Record for LinkedIn',save:'Save my plan',open:'Open a plan',vs:n=>`${n} vs. French paperwork`,
  sub:(d,n)=>d===n?'Everything is done. Look at them fly.':`${d} of ${n} done. Click a sheet.`,docs:'You need',steps:'Steps',first:t=>`Do this first: ${t}`,due:'Before',late:'Late:',done:'Done. Fold it.',undo:'Not done after all',link:'Official page',chk:d=>`Rules checked on ${d}. They change, so look at the official page before you pay or send anything.`,
- c1:(n,d)=>`${n} procedures.${d?` ${d} documents.`:''}`,c2:(d,n)=>d===0?'Not one done yet.':d===n?'All of them done.':`${d} done. ${n-d} to go.`,bad:'That is not a plan file',recOn:'Recording. Keep this tab open until the film ends.',recDone:'Your video is saved.',recNo:'This browser cannot record. Use a screen recorder instead.',close:'Close',made:'Made with Paperasse',todo:'TO DO',ok:'DONE',before:'before'},
+ c1:(n,d)=>`${n} procedures.${d?` ${d} documents.`:''}`,c2:(d,n)=>d===0?'Not one done yet.':d===n?'All of them done.':`${d} done. ${n-d} to go.`,bad:'That is not a plan file',recOn:'Recording. Keep this tab open until the film ends.',recDone:'Your video is saved.',recNo:'This browser cannot record. Use a screen recorder instead.',close:'Close',made:'Made with Paperasse',vo:'Sound:',vn:'Narrator',vm:'My own voice',vs2:'Music only',v0:'Silent',mic:'No microphone. The film will play with music only.',me:'Read the lines at the bottom out loud. Your voice goes into the video.',todo:'TO DO',ok:'DONE',before:'before'},
 fr:{play:'Lancer le film',rec:'Enregistrer pour LinkedIn',save:'Sauvegarder mon plan',open:'Ouvrir un plan',vs:n=>`${n} contre la paperasse`,
  sub:(d,n)=>d===n?'Tout est fait. Regardez-les voler.':`${d} sur ${n} terminées. Cliquez sur une feuille.`,docs:'Il vous faut',steps:'Étapes',first:t=>`À faire d'abord : ${t}`,due:'Avant le',late:'En retard :',done:'Terminé. On plie.',undo:'Pas encore terminé',link:'Page officielle',chk:d=>`Règles vérifiées le ${d}. Elles changent : regardez la page officielle avant de payer ou d'envoyer quoi que ce soit.`,
- c1:(n,d)=>`${n} démarches.${d?` ${d} documents.`:''}`,c2:(d,n)=>d===0?'Aucune terminée pour l’instant.':d===n?'Toutes terminées.':`${d} terminées. Encore ${n-d}.`,bad:"Ce n'est pas un fichier de plan",recOn:"Enregistrement. Gardez cet onglet ouvert jusqu'à la fin du film.",recDone:'Votre vidéo est enregistrée.',recNo:"Ce navigateur ne peut pas enregistrer. Utilisez un enregistreur d'écran.",close:'Fermer',made:'Fait avec Paperasse',todo:'À FAIRE',ok:'FAIT',before:'avant le'}};
+ c1:(n,d)=>`${n} démarches.${d?` ${d} documents.`:''}`,c2:(d,n)=>d===0?'Aucune terminée pour l’instant.':d===n?'Toutes terminées.':`${d} terminées. Encore ${n-d}.`,bad:"Ce n'est pas un fichier de plan",recOn:"Enregistrement. Gardez cet onglet ouvert jusqu'à la fin du film.",recDone:'Votre vidéo est enregistrée.',recNo:"Ce navigateur ne peut pas enregistrer. Utilisez un enregistreur d'écran.",close:'Fermer',made:'Fait avec Paperasse',vo:'Son :',vn:'Narrateur (en anglais)',vm:'Ma propre voix',vs2:'Musique seule',v0:'Muet',mic:'Pas de micro. Le film aura seulement la musique.',me:'Lisez à voix haute les phrases en bas. Votre voix sera dans la vidéo.',todo:'À FAIRE',ok:'FAIT',before:'avant le'}};
 
 /* ---------- plan ---------- */
 const str=(s,n)=>String(s==null?'':s).trim().slice(0,n),date=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s:'';
+const tale=o=>{if(!o||typeof o!=='object')return null;const l=(x,n)=>(Array.isArray(x)?x:[]).slice(0,n).map(y=>str(y,110)).filter(Boolean),q={};for(const k in o.papers||{})q[str(k,40)]=str(o.papers[k],110);return{open:l(o.open,3),papers:q,end:l(o.end,4)}};
 function plan(o){
  if(!o||!Array.isArray(o.papers)||!o.papers.length)return null;
- return{name:str(o.name,30)||'Me',title:str(o.title,60),credit:str(o.credit,80),lang:W[o.lang]?o.lang:'en',papers:o.papers.slice(0,14).map((p,i)=>({id:str(p.id||'p'+i,40),title:str(p.title,60),fr:str(p.fr,60),about:str(p.about,400),due:date(p.due),done:!!p.done,needs:(Array.isArray(p.needs)?p.needs:[]).map(x=>str(x,40)),
+ return{name:str(o.name,30)||'Me',title:str(o.title,60),credit:str(o.credit,80),story:tale(o.story),lang:W[o.lang]?o.lang:'en',papers:o.papers.slice(0,14).map((p,i)=>({id:str(p.id||'p'+i,40),kind:str(p.kind,20),title:str(p.title,60),fr:str(p.fr,60),about:str(p.about,400),due:date(p.due),done:!!p.done,needs:(Array.isArray(p.needs)?p.needs:[]).map(x=>str(x,40)),
   docs:(Array.isArray(p.docs)?p.docs:[]).slice(0,14).map(d=>typeof d==='string'?{t:str(d,140),ok:false}:{t:str(d&&d.t,140),ok:!!(d&&d.ok)}),steps:(Array.isArray(p.steps)?p.steps:[]).slice(0,14).map(d=>typeof d==='string'?{t:str(d,240),ok:false}:{t:str(d&&d.t,240),ok:!!(d&&d.ok)}),link:/^https:\/\//.test(p.link||'')?str(p.link,300):'',checked:date(p.checked)}))};
 }
 let D;try{D=plan(JSON.parse($('data').textContent))}catch(e){}
@@ -151,7 +154,15 @@ function words(it){it=it.filter(i=>i[3]>0);const k=JSON.stringify([it,hc.width])
 
 /* ---------- film ---------- */
 let P=null,PT=0,pick=-1,mx=0,my=0,px=0,py=0,cz=0;
-function film(){const d=D.papers.map((p,i)=>p.done?i:-1).filter(i=>i>=0),st=Math.max(1.25,Math.min(1.8,13/Math.max(1,d.length))),t0=10.2,t1=t0+d.length*st+(d.length?1.2:2.4);return{d,st,t0,t1,len:t1+(d.length?13:6.5)}}
+let CL={};try{CL=JSON.parse($('vox').textContent).clips||{}}catch(e){}
+const mode=()=>$('vo').value;
+function lines4(d){const own=mode()==='me'&&D.story,out={open:[],mid:[],end:[]},cl=k=>CL[k]&&{k,t:CL[k].t,d:CL[k].d},my=t=>({t,d:Math.max(1.6,t.split(/\s+/).length*.42+.5)}),n=D.papers.length;let g=0;
+ const O=own&&D.story.open.length?D.story.open.map(my):['o1','o2','o3'].map(cl),E=own&&D.story.end.length?D.story.end.map(my):d.length?['e1','e2',d.length===n?'all':'more','e4'].map(cl):['none'].map(cl);
+ out.open=O.filter(Boolean);out.end=E.filter(Boolean);let said=0;out.mid=d.map(i=>{const p=D.papers[i],m=own&&(D.story.papers[p.id]);if(m)return my(m);if(said>=7)return null;const k=CL[p.kind]?p.kind:CL[p.id]&&!/^(o|e|g)\d$|^(all|more|none)$/.test(p.id)?p.id:g<3?'g'+(++g):'';const c=k&&cl(k);if(c)said++;return c||null});return out}
+function film(){const d=D.papers.map((p,i)=>p.done?i:-1).filter(i=>i>=0),m=mode(),talk=(m==='on'||m==='me')&&Object.keys(CL).length;const st=Math.max(1.25,Math.min(1.8,13/Math.max(1,d.length)));let t0=10.2,s=[],w1=[],say=[];
+ if(!talk){d.forEach((_,j)=>{s.push(t0+j*st);w1.push(st)});const t1=t0+d.length*st+(d.length?1.2:2.4);return{d,s,w1,say,t0,t1,len:t1+(d.length?13:6.5),e0:t1+(d.length?.8:-1.6)}}
+ const L=lines4(d);let t=1;L.open.forEach((c,i)=>{say.push({...c,at:t});t+=c.d+(i?.5:.7)});t0=Math.max(10.2,t+.1);t=t0;L.mid.forEach(c=>{const w0=c?Math.max(2.2,c.d+.6):1.25;s.push(t);w1.push(w0);if(c)say.push({...c,at:t+.15});t+=w0});
+ const t1=t+(d.length?1:0);t=t1+(d.length?.5:.2);let e0=t;L.end.forEach((c,i)=>{if(i===2)e0=t;say.push({...c,at:t});t+=c.d+(i===2?1.1:.75)});return{d,s,w1,say,t0,t1,e0,len:Math.max(t+3,t1+(d.length?12:6))}}
 function pose(t){const A=new V(Math.sin(t*.5)*5,1+Math.sin(t*.7)*1.6,2-t*.6),LA=new V(Math.sin(t*.4+1)*8,3,-30),B1=new V(Math.sin(t*.35)*.6,.25,dist()),LB=new V(0,cam.aspect<.9?-.75:-.3,0),e=ease((t-4.2)/3.4);const p=A.lerp(B1,e),l=LA.lerp(LB,e);
  if(P.d.length&&t>P.t1-.4){const u=t-P.t1,f=ease((u+.4)/3.6),g=ease((u-7)/4);const fu=T*.17+.42;path(fu-.5,a);path(fu+.12,b);const p2=a.clone().add(new V(0,2.2,5)),l2=b.clone();const p3=new V(0,5.5,26),l3=new V(0,9.5,-20);p2.lerp(p3,g);l2.lerp(l3,g);p.lerp(p2,f);l.lerp(l2,f)}return{p,l}}
 
@@ -160,9 +171,9 @@ let size=[0,0],clock=0,last=0,rec=null,frozen=false;
 function resize(w0,h0,css){if(size[0]===w0&&size[1]===h0)return;size=[w0,h0];R.setSize(w0,h0,false);cv.style.width=css?'100%':'auto';cv.style.height=css?'100%':'100vh';hc.width=w0;hc.height=h0;ht.dispose();hk='';cam.aspect=w0/h0;cam.updateProjectionMatrix();cz=dist()}
 function frame(dt){
  U.uT.value=T;const n=D.papers.length,target=doneN()/n;let storm=0,fd=null,it=[];
- if(P){const t=PT;const q=pose(t);cam.position.copy(q.p);cam.lookAt(q.l);storm=1-ease((t-3.6)/4);const k=P.d.length?Math.min(P.d.length,Math.max(0,(t-P.t0-.5)/P.st)):0;prog=k/n;fd=i=>{const j=P.d.indexOf(i);return j<0?0:Math.max(0,t-P.t0-j*P.st)};
-  it.push([D.title||w.vs(D.name),.088,.44,band(t,.5,4.4)]);it.push([w.c1(n,new Set(D.papers.flatMap(p=>p.docs.map(d=>d.t.toLowerCase()))).size),.058,.92,band(t,5.6,9.6)]);P.d.forEach((i,j)=>{const s=P.t0+j*P.st;it.push([D.papers[i].title,.05,.92,band(t,s,s+P.st-.04,.2),0,1])});
-  const e0=P.t1+(P.d.length?.8:-1.6);it.push([w.c2(P.d.length,n),.076,.86,band(t,e0,P.len-.2)]);it.push([D.credit||w.made,.032,.95,band(t,e0+2,P.len-.2),1])}
+ if(P){const t=PT;const q=pose(t);cam.position.copy(q.p);cam.lookAt(q.l);storm=1-ease((t-3.6)/4);const k=P.d.length?Math.min(P.d.length,P.s.reduce((k,x,j)=>k+Math.min(1,Math.max(0,(t-x-.5)/P.w1[j])),0)):0;prog=k/n;fd=i=>{const j=P.d.indexOf(i);return j<0?0:Math.max(0,t-P.s[j])};
+  it.push([D.title||w.vs(D.name),.088,.44,band(t,.5,4.4)]);it.push([w.c1(n,new Set(D.papers.flatMap(p=>p.docs.map(d=>d.t.toLowerCase()))).size),.058,P.say.length?.84:.92,band(t,5.6,Math.min(P.t0-.4,9.8))]);P.d.forEach((i,j)=>{const s=P.s[j];it.push([D.papers[i].title,.05,P.say.length?.845:.92,band(t,s,s+P.w1[j]-.04,.2),0,1])});P.say.forEach(c=>it.push([c.t,.031,.94,band(t,c.at-.1,c.at+c.d+.35,.18),1]));
+  const e0=P.e0,le=P.say.length?Math.max(...P.say.map(c=>c.at+c.d))+.6:e0+2;it.push([w.c2(P.d.length,n),.076,P.say.length?.83:.86,band(t,e0,P.len-.2)]);it.push([D.credit||w.made,.032,.95,band(t,le,P.len-.2),1])}
  else{prog+=(target-prog)*Math.min(1,dt*.9);px+=(mx-px)*Math.min(1,dt*3);py+=(my-py)*Math.min(1,dt*3);const sh=pick>=0&&cam.aspect>1?1.9:0;cz+=((pick>=0?dist()*1.02:dist())-cz)*Math.min(1,dt*4);cam.position.set(px*1.6+sh,.3+py*.9+Math.sin(T*.3)*.12,cz);cam.lookAt(sh,.05,0)}
  U.uClear.value=ease(prog*1.05);sky.position.copy(cam.position);cam.updateMatrixWorld();ambient(T,prog,storm);
  for(let i=0;i<14;i++){const j=AMB+i;if(i>=n){put(j,a.set(0,-999,0),.01,q1.identity(),0,0,0,0);continue}
@@ -174,9 +185,26 @@ function frame(dt){
   const gone=P&&!D.papers[i].done?1-ease((PT-P.t1+.6)/1.2):1;put(j,a,(1.62-(e*.62))*Math.max(.001,gone),q1,f,i+(f<.1?.35+.3*M.sel-(wait?.3:0):.12),s[4],.55*(1-M.sel*.8))}
  [iP,iQ,iI].forEach(x=>x.needsUpdate=true);words(it);R.clear();R.render(scene,cam);if(it.length)R.render(hs,ho);
 }
-function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(frozen)return;clock+=dt;T+=dt;if(!rec){const r=Math.min(devicePixelRatio,2);resize(Math.round(innerWidth*r),Math.round(innerHeight*r),true)}if(P){PT+=dt;if(PT>=P.len)stop(true)}frame(dt)}
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(frozen)return;clock+=dt;T+=dt;if(!rec){const r=Math.min(devicePixelRatio,2);resize(Math.round(innerWidth*r),Math.round(innerHeight*r),true)}if(P){PT=P.au&&P.au.state==='running'?Math.max(PT,P.au.currentTime-P.a0):PT+dt;if(PT>=P.len)stop(true)}frame(dt)}
 function start(){show(-1);P=film();PT=0;document.body.classList.add('tour')}
-function stop(ok){P=null;prog=doneN()/D.papers.length;mains.forEach((m,i)=>m.tt=D.papers[i].done?3.6:0);document.body.classList.remove('tour');if(rec)rec(ok)}
+/* ---------- sound: narrator, a small score, paper ---------- */
+function score(x,out,f,voices){const o=x.createGain(),t0=voices.t0||0,at=t=>t0+t;o.connect(out);const mus=x.createGain();mus.gain.value=.8;const wet=x.createConvolver(),n=Math.floor(x.sampleRate*2.8),ir=x.createBuffer(2,n,x.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<n;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}wet.buffer=ir;const wg=x.createGain();wg.gain.value=.34;mus.connect(o);mus.connect(wet);wet.connect(wg);wg.connect(o);
+ const hz=m=>440*Math.pow(2,(m-69)/12),pluck=(m,t,v,l=2.6)=>{[[1,1],[2,.28],[3.01,.1]].forEach(([k,a])=>{const g=x.createGain(),s=x.createOscillator();s.frequency.value=hz(m)*k;g.gain.setValueAtTime(0,at(t));g.gain.linearRampToValueAtTime(v*a,at(t)+.012);g.gain.exponentialRampToValueAtTime(.0004,at(t)+l/k);s.connect(g);g.connect(mus);s.start(at(t));s.stop(at(t)+l/k+.05)})},
+ pad=(ms,t,l,v)=>ms.forEach((m,i)=>[-4,5].forEach(d=>{const s=x.createOscillator(),g=x.createGain(),q=x.createBiquadFilter();s.type='sawtooth';s.frequency.value=hz(m);s.detune.value=d;q.type='lowpass';q.frequency.setValueAtTime(260,at(t));q.frequency.linearRampToValueAtTime(760,at(t+l*.6));g.gain.setValueAtTime(0,at(t));g.gain.linearRampToValueAtTime(v,at(t+Math.min(1.6,l*.4)));g.gain.setValueAtTime(v,at(t+l-.3));g.gain.linearRampToValueAtTime(0,at(t+l+1.2));s.connect(q);q.connect(g);g.connect(mus);s.start(at(t));s.stop(at(t+l+1.3))})),
+ nb=x.createBuffer(1,x.sampleRate*2,x.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const wind=x.createBufferSource(),wf=x.createBiquadFilter(),wv=x.createGain();wind.buffer=nb;wind.loop=true;wf.type='bandpass';wf.Q.value=.7;wv.gain.setValueAtTime(0,at(0));wv.gain.linearRampToValueAtTime(.1,at(1.5));for(let t=0;t<f.t1;t+=2.3)wf.frequency.linearRampToValueAtTime(320+rnd(t+3)*520,at(t+2.3));wv.gain.setValueAtTime(.1,at(5));wv.gain.linearRampToValueAtTime(.02,at(f.t1));wv.gain.linearRampToValueAtTime(0,at(f.t1+4));wind.connect(wf);wf.connect(wv);wv.connect(o);wind.start(at(0));wind.stop(at(f.len));
+ const rustle=(t,v,l)=>{const s=x.createBufferSource(),q=x.createBiquadFilter(),g=x.createGain();s.buffer=nb;q.type='highpass';q.frequency.value=2200;g.gain.setValueAtTime(0,at(t));for(let i=0;i<9;i++)g.gain.linearRampToValueAtTime(v*(i%2?.15:.4+rnd(t*7+i)*.6)*(1-i/10),at(t+l*(i+1)/9));g.gain.linearRampToValueAtTime(0,at(t+l+.05));s.connect(q);q.connect(g);g.connect(o);s.start(at(t),rnd(t)*1.2);s.stop(at(t+l+.1))};
+ const dark=[[45,52,57,60],[41,48,57,60],[38,50,53,57],[40,47,56,59]],bright=[[48,55,64,67],[43,55,62,67],[45,52,60,64],[41,53,60,69]];let k=0;for(let t=.4;t<f.t1-1;t+=5.2,k++){pad(dark[k%4],t,Math.min(5.2,f.t1-t),.022);if(t>4)[0,1.3,2.6,3.9].forEach((q,i)=>t+q<f.t1-.6&&pluck(dark[k%4][(i*3+1)%4]+12,t+q,.05))}
+ const up=[69,72,74,76,79,81,84,86,88,91,93,96,98,100];f.s.forEach((t,j)=>{rustle(t+.3,.14,.32);rustle(t+.85,.18,.38);pluck(up[Math.min(j,13)],t+1.5,.13,3.4);pluck(up[Math.min(j,13)]-12,t+1.5,.07,3)});
+ if(f.d.length){k=0;for(let t=f.t1;t<f.len-1.5;t+=4.4,k++){const l=Math.min(4.4,f.len-1.4-t);pad(bright[k%4],t,l,.032);for(let i=0;i<8;i++)if(i*.55<l)pluck(bright[k%4][[0,2,3,2,1,3,2,3][i]]+(i%4===2?24:12),t+i*.55,.062)}}
+ f.say.forEach(c=>{mus.gain.setTargetAtTime(.42,at(c.at-.1),.12);mus.gain.setTargetAtTime(.8,at(c.at+c.d),.3);const b=voices[c.k];if(b){const s=x.createBufferSource(),g=x.createGain();s.buffer=b;g.gain.value=1;s.connect(g);g.connect(o);s.start(at(c.at))}});o.gain.setValueAtTime(1,at(f.len-1.2));o.gain.linearRampToValueAtTime(0,at(f.len-.05))}
+let AC=null,mic=null;function hush(){if(AC){const x=AC;AC=null;setTimeout(()=>x.close().catch(()=>{}),150)}if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}}
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+async function sound(f){const x=new(window.AudioContext||window.webkitAudioContext)();AC=x;const v={};if(mode()==='on')await Promise.all([...new Set(f.say.map(c=>c.k))].map(async k=>{v[k]=await x.decodeAudioData(bytes(CL[k].a))}));const lim=x.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.attack.value=.004;const dst=x.createMediaStreamDestination();lim.connect(x.destination);lim.connect(dst);
+ if(mode()==='me')try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});x.createMediaStreamSource(mic).connect(dst)}catch(e){say(w.mic,5000)}
+ await Promise.race([x.resume(),new Promise(r=>setTimeout(r,1500))]);v.t0=x.currentTime+.12;score(x,lim,f,v);return{x,dst,t0:v.t0}}
+let busy=false;async function go(before){if(busy||P)return;busy=true;try{let au=null;if(mode()!=='off'){try{au=await sound(film())}catch(e){hush()}}before&&before(au);start();if(au){P.au=au.x;P.a0=au.t0}if(mode()==='me')say(w.me,4200)}finally{busy=false}}
+function stop(ok){P=null;setTimeout(hush,ok?300:0);prog=doneN()/D.papers.length;mains.forEach((m,i)=>m.tt=D.papers[i].done?3.6:0);document.body.classList.remove('tour');if(rec)rec(ok)}
 
 /* ---------- panel ---------- */
 const el=(n,s,k)=>{const e=document.createElement(n);if(s!=null)e.textContent=s;if(k)e.className=k;return e};
@@ -190,10 +218,10 @@ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=1-e.clientY/in
 const give=(bl,n)=>{const l=el('a');l.href=URL.createObjectURL(bl);l.download=n;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),20000)},slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'me';
 $('save').onclick=()=>give(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),slug(D.name)+'.plan.json');
 $('open').onchange=async e=>{const f=e.target.files[0];e.target.value='';let q;try{q=plan(JSON.parse(await f.text()))}catch(x){}if(!q){say(w.bad);return}D=q;w=W[D.lang];mains.length=0;D.papers.forEach(p=>mains.push({sel:0,tt:p.done?3.6:0}));clock=0;boot()};
-$('play').onclick=start;$('rec').onclick=()=>{const m=window.MediaRecorder&&cv.captureStream&&['video/mp4;codecs=avc1.640033','video/mp4','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!m){say(w.recNo);return}rec=()=>{};resize(1080,1350,false);const r=new MediaRecorder(cv.captureStream(60),{mimeType:m,videoBitsPerSecond:12e6}),ch=[];let ok=false;r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>{if(ok){give(new Blob(ch,{type:m}),slug(D.name)+'-paperasse'+(m.includes('mp4')?'.mp4':'.webm'));say(w.recDone)}};rec=k=>{ok=k;rec=null;r.stop()};start();r.start(1000);say(w.recOn,3500)};
-function boot(){document.documentElement.lang=D.lang;$('play').textContent=w.play;$('rec').textContent=w.rec;$('save').textContent=w.save;$('openT').textContent=w.open;prog=doneN()/D.papers.length;mains.forEach((m,i)=>m.tt=D.papers[i].done?3.6:0);print();head()}
+$('play').onclick=()=>go();$('rec').onclick=()=>{const m=window.MediaRecorder&&cv.captureStream&&(mode()==='off'?['video/mp4;codecs=avc1.640033','video/mp4','video/webm;codecs=vp9','video/webm']:['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']).find(x=>MediaRecorder.isTypeSupported(x));if(!m){say(w.recNo);return}if(busy||P)return;go(au=>{rec=()=>{};resize(1080,1350,false);const vs=cv.captureStream(60);if(au)au.dst.stream.getAudioTracks().forEach(t=>vs.addTrack(t));const r=new MediaRecorder(vs,{mimeType:m,videoBitsPerSecond:8e6,audioBitsPerSecond:16e4}),ch=[];let ok=false;r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>{if(ok){give(new Blob(ch,{type:m}),slug(D.name)+'-paperasse'+(m.includes('mp4')?'.mp4':'.webm'));say(w.recDone)}};rec=k=>{ok=k;rec=null;r.stop()};r.start(1000);say(w.recOn,3500)})};
+function boot(){document.documentElement.lang=D.lang;$('play').textContent=w.play;$('rec').textContent=w.rec;$('save').textContent=w.save;$('openT').textContent=w.open;$('voT').textContent=w.vo;{const q=$('vo'),k=q.value,has=Object.keys(CL).length;q.replaceChildren(...[has&&['on',w.vn],has&&['me',w.vm],['mu',w.vs2],['off',w.v0]].filter(Boolean).map(([v,t])=>{const o=el('option',t);o.value=v;return o}));q.value=k||(has&&D.lang==='en'?'on':'mu')}prog=doneN()/D.papers.length;mains.forEach((m,i)=>m.tt=D.papers[i].done?3.6:0);print();head()}
 boot();if(document.fonts)document.fonts.ready.then(print);
-window.paperasse={start,show,info:()=>P,done(i){D.papers[i].done=true;print();head()},seek(t,W0,H0){frozen=true;if(W0)resize(W0,H0,true);T=20+t;clock=20;if(P)PT=t;frame(P?0.016:.4)},step(dt){T+=dt;frame(dt)}};
+window.paperasse={start,go,film,async render(quiet){const f=film(),x=new OfflineAudioContext(2,Math.ceil(f.len*44100),44100),v={t0:0};for(const c of f.say)if(!quiet&&CL[c.k]&&!v[c.k])v[c.k]=await x.decodeAudioData(bytes(CL[c.k].a));const l=x.createDynamicsCompressor();l.threshold.value=-8;l.ratio.value=8;l.connect(x.destination);score(x,l,f,v);return x.startRendering()},show,info:()=>P,done(i){D.papers[i].done=true;print();head()},seek(t,W0,H0,clean){frozen=true;hs.visible=!clean;if(W0)resize(W0,H0,true);T=20+t;clock=20;if(P)PT=t;frame(P?0.016:.4)},step(dt){T+=dt;frame(dt)}};
 requestAnimationFrame(tick);
 })();
 </script>
